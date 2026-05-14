@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xowy</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+    :root {
+      --bg: #fff0f5;
+      --bg2: #ffe4ee;
+      --bg3: #ffd6e7;
+      --border: #f9b8cf;
+      --accent: #e75480;
+      --accent2: #c77daa;
+      --green: #34d399;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --text: #4a2035;
+      --muted: #b07090;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* ── Title Bar ── */
+    #titlebar {
+      -webkit-app-region: drag;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+      flex-shrink: 0;
+    }
+
+    #titlebar .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    #titlebar .logo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.6;
+        transform: scale(0.85);
+      }
+    }
+
+    .win-controls {
+      -webkit-app-region: no-drag;
+      display: flex;
+      gap: 6px;
+    }
+
+    .win-btn {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .win-btn:hover {
+      opacity: 0.75;
+    }
+
+    .win-btn.close {
+      background: #ff5f57;
+    }
+
+    .win-btn.min {
+      background: #ffbd2e;
+    }
+
+    /* ── Status Bar ── */
+    #statusbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-family: 'Space Mono', monospace;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    #statusbar .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    #statusbar .status-dot.busy {
+      background: var(--yellow);
+      animation: pulse 1s infinite;
+    }
+
+    #statusbar .status-dot.error {
+      background: var(--red);
+    }
+
+    #model-badge {
+      margin-left: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 10px;
+      color: var(--accent);
+    }
+
+    /* ── Messages ── */
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    #messages::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    #messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    #messages::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 2px;
+    }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      animation: fadeUp 0.2s ease;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .msg-label {
+      font-size: 10px;
+      font-family: 'Space Mono', monospace;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .msg-bubble {
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 13.5px;
+      line-height: 1.55;
+      max-width: 100%;
+      word-wrap: break-word;
+    }
+
+    .msg.user .msg-bubble {
+      background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+      border: 1px solid #f48fb1;
+      color: #880e4f;
+    }
+
+    .msg.agent .msg-bubble {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .msg.system .msg-bubble {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* Action chips inside messages */
+    .action-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fce4ec;
+      border: 1px solid #f48fb1;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-family: 'Space Mono', monospace;
+      color: #c2185b;
+      margin: 2px 2px 0 0;
+    }
+
+    /* Screenshot preview */
+    .screenshot-thumb {
+      width: 100%;
+      max-height: 120px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .screenshot-thumb:hover {
+      opacity: 0.8;
+    }
+
+    /* ── Input Area ── */
+    #input-area {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg2);
+      flex-shrink: 0;
+    }
+
+    #input-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    #text-input {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13.5px;
+      padding: 10px 14px;
+      resize: none;
+      min-height: 42px;
+      max-height: 120px;
+      outline: none;
+      transition: border-color 0.15s;
+      line-height: 1.4;
+    }
+
+    #text-input:focus {
+      border-color: var(--accent);
+    }
+
+    #text-input::placeholder {
+      color: var(--muted);
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn:active {
+      transform: scale(0.94);
+    }
+
+    #send-btn {
+      background: var(--accent);
+      color: #fff;
+      width: 42px;
+      height: 42px;
+      font-size: 16px;
+    }
+
+    #send-btn:hover {
+      background: #6ea0fa;
+    }
+
+    #send-btn:disabled {
+      background: var(--bg3);
+      color: var(--muted);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #ptt-btn {
+      width: 42px;
+      height: 42px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    #ptt-btn:hover {
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+
+    #ptt-btn.recording {
+      background: #2a0a0a;
+      border-color: var(--red);
+      color: var(--red);
+      animation: ptt-pulse 0.8s ease-in-out infinite;
+    }
+
+    @keyframes ptt-pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.4);
+      }
+
+      50% {
+        box-shadow: 0 0 0 6px rgba(248, 113, 113, 0);
+      }
+    }
+
+    /* ── API Key setup ── */
+    #setup-screen {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 32px;
+    }
+
+    #setup-screen h2 {
+      font-family: 'Space Mono', monospace;
+      font-size: 16px;
+      color: var(--accent);
+    }
+
+    #setup-screen p {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    #api-key-input {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      padding: 12px 14px;
+      outline: none;
+    }
+
+    #api-key-input:focus {
+      border-color: var(--accent);
+    }
+
+    #save-key-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px;
+      font-size: 14px;
+    }
+
+    #save-key-btn:hover {
+      background: #6ea0fa;
+    }
+
+    /* ── Thinking indicator ── */
+    .thinking {
+      display: flex;
+      gap: 4px;
+      padding: 10px 14px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: fit-content;
+    }
+
+    .thinking span {
+      width: 6px;
+      height: 6px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: blink 1.2s ease-in-out infinite;
+    }
+
+    .thinking span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .thinking span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes blink {
+
+      0%,
+      80%,
+      100% {
+        opacity: 0.3;
+        transform: scale(0.9);
+      }
+
+      40% {
+        opacity: 1;
+        transform: scale(1.1);
+      }
+    }
+
+    /* ── Bottom hint ── */
+    #hint {
+      text-align: center;
+      font-size: 10px;
+      font-family: 'Space Mono', monospace;
+      color: var(--muted);
+      padding: 0 16px 4px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Setup Screen -->
+  <div id="setup-screen" style="display:none">
+    <div style="font-size:32px">🤖</div>
+    <h2>Xowy</h2>
+    <p>Enter your Gemini API key to get started.<br />It's stored locally only.</p>
+    <input id="api-key-input" type="password" placeholder="AIza..." spellcheck="false" />
+    <button class="btn" id="save-key-btn">Save & Start</button>
+  </div>
+
+  <!-- Title Bar -->
+  <div id="titlebar">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      Xowy
+    </div>
+    <div class="win-controls">
+      <button class="win-btn min" onclick="window.agent.minimize()"></button>
+      <button class="win-btn close" onclick="window.agent.close()"></button>
+    </div>
+  </div>
+
+  <!-- Status Bar -->
+  <div id="statusbar">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text">Ready</span>
+    <span id="model-badge">gemini-2.0-flash</span>
+  </div>
+
+  <!-- Messages -->
+  <div id="messages">
+    <div class="msg system">
+      <div class="msg-bubble">Hi I'm Xowy! Ask me to do anything on your PC: open apps, search the web, click, type,
+        and more. Hold <strong>Ctrl+Space</strong> to talk.</div>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div id="input-area">
+    <div id="input-row">
+      <textarea id="text-input" placeholder="Ask me to do something…" rows="1"></textarea>
+      <button class="btn" id="ptt-btn" title="Click to record voice (or Ctrl+Space)">🎤</button>
+      <button class="btn" id="send-btn">➤</button>
+    </div>
+  </div>
+  <div id="hint">Click 🎤 to talk &nbsp;|&nbsp; Ctrl+Space = toggle mic</div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

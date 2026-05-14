@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: transparent;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+    }
+
+    /* ── Cursor dot ── */
+    #dot {
+      position: fixed;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #7dd3fc, #2563eb);
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.35), 0 0 20px rgba(59, 130, 246, 0.6);
+      transform: translate(-50%, -50%);
+      transition: left 0.18s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  top  0.18s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  opacity 0.3s ease;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    #dot.visible { opacity: 1; }
+    #dot.clicking {
+      animation: click-burst 0.35s ease forwards;
+    }
+    @keyframes click-burst {
+      0%   { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 3px rgba(96,165,250,0.35), 0 0 20px rgba(59,130,246,0.6); }
+      40%  { transform: translate(-50%, -50%) scale(1.6); box-shadow: 0 0 0 8px rgba(96,165,250,0.2), 0 0 40px rgba(59,130,246,0.8); }
+      100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 3px rgba(96,165,250,0.35), 0 0 20px rgba(59,130,246,0.6); }
+    }
+
+    /* ── Ripple ring ── */
+    #ripple {
+      position: fixed;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(96, 165, 250, 0.7);
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9998;
+    }
+    #ripple.active {
+      animation: ripple-out 0.6s ease-out forwards;
+    }
+    @keyframes ripple-out {
+      0%   { transform: translate(-50%, -50%) scale(1);   opacity: 0.8; }
+      100% { transform: translate(-50%, -50%) scale(3.5); opacity: 0; }
+    }
+
+    /* ── Label tooltip ── */
+    #label {
+      position: fixed;
+      background: rgba(10, 10, 20, 0.88);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      color: #bfdbfe;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      z-index: 10000;
+      backdrop-filter: blur(4px);
+    }
+    #label.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="dot"></div>
+  <div id="ripple"></div>
+  <div id="label"></div>
+
+  <script>
+    const dot    = document.getElementById('dot');
+    const ripple = document.getElementById('ripple');
+    const label  = document.getElementById('label');
+
+    let hideTimeout = null;
+
+    window.agent.onPointAt(({ x, y, label: text }) => {
+      clearTimeout(hideTimeout);
+
+      // Position dot
+      dot.style.left = x + 'px';
+      dot.style.top  = y + 'px';
+      dot.classList.add('visible');
+
+      // Ripple
+      ripple.style.left = x + 'px';
+      ripple.style.top  = y + 'px';
+      ripple.classList.remove('active');
+      void ripple.offsetWidth; // reflow
+      ripple.classList.add('active');
+
+      // Click burst
+      dot.classList.remove('clicking');
+      void dot.offsetWidth;
+      dot.classList.add('clicking');
+
+      // Label
+      if (text) {
+        label.textContent = text;
+        const lx = Math.min(x + 16, window.innerWidth - 200);
+        const ly = y - 32 < 10 ? y + 20 : y - 32;
+        label.style.left = lx + 'px';
+        label.style.top  = ly + 'px';
+        label.classList.add('visible');
+      }
+
+      // Auto-hide after 1.5s
+      hideTimeout = setTimeout(hide, 1500);
+    });
+
+    window.agent.onHide(hide);
+
+    function hide() {
+      dot.classList.remove('visible');
+      label.classList.remove('visible');
+    }
+  </script>
+</body>
+</html>

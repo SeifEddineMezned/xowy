@@ -1,0 +1,21 @@
+{
+  "name": "xowy",
+  "version": "1.0.0",
+  "description": "xowy — AI desktop assistant that sees your screen and takes actions",
+  "main": "src/main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-packager . xowy --platform=win32 --arch=x64 --out=dist --icon=icon.ico --overwrite"
+  },
+  "dependencies": {
+    "@nut-tree-fork/nut-js": "^4.2.0"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^26.8.1",
+    "electron-packager": "^17.1.2",
+    "png-to-ico": "^3.0.1",
+    "sharp": "^0.34.5"
+  }
+}
